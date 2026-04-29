@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#06351f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="羽局记" />
+  <title>羽局记</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">Badminton Ledger</div>
+        <h1>羽局记</h1>
+        <p>羽毛球局、AA、球友和战绩，一起记。</p>
+      </div>
+      <button class="pill-btn" id="quickInviteBtn">发约球</button>
+    </header>
+
+    <main>
+      <section class="hero-card">
+        <div class="hero-top">
+          <div>
+            <span class="label">本月球局</span>
+            <strong id="monthGames">0</strong>
+            <span class="sub">已记录场次</span>
+          </div>
+          <div class="win-pill" id="winRate">胜率 0%</div>
+        </div>
+
+        <div class="metric-grid">
+          <div class="metric"><span>总花费</span><strong id="monthCost">¥0</strong></div>
+          <div class="metric"><span>平均每场</span><strong id="avgCost">¥0</strong></div>
+          <div class="metric"><span>消耗球数</span><strong id="shuttles">0</strong></div>
+          <div class="metric"><span>常去球馆</span><strong id="favCourt">暂无</strong></div>
+        </div>
+
+        <div class="hero-actions">
+          <button class="primary-btn" id="openRecordBtn">记一场球局</button>
+          <button class="secondary-btn" id="shareReportBtn">分享报告</button>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>最近球局</h2>
+          <button class="text-btn" id="clearDemoBtn">重置演示数据</button>
+        </div>
+        <div id="gameList" class="list"></div>
+      </section>
+
+      <section class="section two-col">
+        <div class="panel">
+          <div class="section-head">
+            <h2>球友</h2>
+            <button class="text-btn" id="openFriendBtn">添加</button>
+          </div>
+          <div id="friendList" class="friend-list"></div>
+        </div>
+
+        <div class="panel">
+          <h2>统计</h2>
+          <div class="stat-row"><span>最常搭档</span><strong id="bestPartner">暂无</strong></div>
+          <div class="stat-row"><span>AA总额</span><strong id="aaTotal">¥0</strong></div>
+          <div class="stat-row"><span>单局最高花费</span><strong id="maxCost">¥0</strong></div>
+          <div class="stat-row"><span>最近一次</span><strong id="lastGame">暂无</strong></div>
+        </div>
+      </section>
+
+      <section class="install-card">
+        <h2>放到 iPhone 桌面</h2>
+        <p>把这个网页上传到一个网址后，用 iPhone Safari 打开，点分享按钮，再点「添加到主屏幕」，就会像 App 一样出现在桌面。</p>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="active" data-scroll="top">首页</button>
+      <button data-scroll="games">球局</button>
+      <button data-scroll="friends">球友</button>
+      <button data-scroll="stats">统计</button>
+    </nav>
+  </div>
+
+  <dialog id="recordDialog" class="modal">
+    <form method="dialog" class="modal-card" id="recordForm">
+      <div class="modal-head">
+        <h2>记录球局</h2>
+        <button class="icon-btn" value="cancel">×</button>
+      </div>
+
+      <label>球馆
+        <input name="court" placeholder="例如：星河羽毛球馆" required />
+      </label>
+
+      <div class="form-grid">
+        <label>日期
+          <input name="date" type="date" required />
+        </label>
+        <label>人数
+          <input name="players" type="number" min="1" value="8" required />
+        </label>
+      </div>
+
+      <div class="form-grid">
+        <label>场地费
+          <input name="courtFee" type="number" min="0" value="120" />
+        </label>
+        <label>羽毛球费
+          <input name="shuttleFee" type="number" min="0" value="48" />
+        </label>
+      </div>
+
+      <div class="form-grid">
+        <label>消耗球数
+          <input name="shuttleCount" type="number" min="0" value="3" />
+        </label>
+        <label>结果
+          <select name="result">
+            <option value="win">胜利</option>
+            <option value="lose">输了</option>
+            <option value="draw">随便打打</option>
+          </select>
+        </label>
+      </div>
+
+      <label>比分
+        <input name="score" placeholder="例如：21:17 / 18:21 / 21:16" />
+      </label>
+
+      <label>搭档 / 球友
+        <input name="partners" placeholder="例如：阿强、老王、小李" />
+      </label>
+
+      <label>备注
+        <textarea name="note" rows="3" placeholder="例如：第三局后半段连续得分，网前状态不错。"></textarea>
+      </label>
+
+      <div class="modal-actions">
+        <button class="secondary-btn" value="cancel">取消</button>
+        <button class="primary-btn" id="saveGameBtn" value="default">保存球局</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="friendDialog" class="modal">
+    <form method="dialog" class="modal-card" id="friendForm">
+      <div class="modal-head">
+        <h2>添加球友</h2>
+        <button class="icon-btn" value="cancel">×</button>
+      </div>
+
+      <label>名字
+        <input name="name" placeholder="例如：老王" required />
+      </label>
+
+      <label>标签
+        <input name="tags" placeholder="例如：双打高手、稳定出勤、爱杀球" />
+      </label>
+
+      <label>水平
+        <select name="level">
+          <option>新手</option>
+          <option selected>中等</option>
+          <option>中上</option>
+          <option>高手</option>
+        </select>
+      </label>
+
+      <div class="modal-actions">
+        <button class="secondary-btn" value="cancel">取消</button>
+        <button class="primary-btn" value="default">保存球友</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
